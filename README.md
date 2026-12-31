@@ -72,4 +72,6 @@ If you find it useful, give it a ⭐
 
 ## 🎬 Demo Video
 
-▶️ [Watch the demo on YouTube](https://youtu.be/c1Jwmyk0WZc)
+[![Watch the demo](thumbnail.png)](https://youtu.be/c1Jwmyk0WZc)
+
+▶️ [Watch on YouTube](https://youtu.be/c1Jwmyk0WZc)
