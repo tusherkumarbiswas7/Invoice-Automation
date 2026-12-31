@@ -70,6 +70,6 @@ If you find it useful, give it a ⭐
 
 
 
-## 🎬 Demo Vedio(testing)
+## 🎬 Demo Video
 
-[![Watch the demo](https://youtu.be/c1Jwmyk0WZc)
+▶️ [Watch the demo on YouTube](https://youtu.be/c1Jwmyk0WZc)
