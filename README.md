@@ -67,3 +67,9 @@ If you find it useful, give it a ⭐
 ## 🖼️ Workflow
 
 ![Invoice automation workflow](workflow.png)
+
+
+
+## 🎬 Demo
+
+[![Watch the demo](YOUR_VIDEO_LINK)
