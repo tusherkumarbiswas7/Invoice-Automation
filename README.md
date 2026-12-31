@@ -63,3 +63,7 @@ Add these headers in the first row:
 
 Built by **Tusher Kumar Biswas** while learning n8n automation.
 If you find it useful, give it a ⭐
+
+## 🖼️ Workflow
+
+![Invoice automation workflow](workflow.png)
