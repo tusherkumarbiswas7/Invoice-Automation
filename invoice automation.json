@@ -1,0 +1,684 @@
+{
+  "name": "invoice automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "subject:(invoice OR payment)"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1072,
+        -496
+      ],
+      "id": "6b6970af-aeee-414a-b5d0-ec3ee7da3574",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mbOtfmo10ncSINxD",
+          "name": "tung tung"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b77396ee-d163-4a57-9d25-d4c5a1a9397e",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "invoice",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "42961907-e514-4640-abae-30aeff5acb86",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "payment",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -848,
+        -544
+      ],
+      "id": "62d94804-a549-44e4-b17c-0125a3f27fc9",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -608,
+        -624
+      ],
+      "id": "396030c2-088f-4367-9036-185cf07585ec",
+      "name": "Get a message",
+      "webhookId": "9c6db736-8cd3-4779-861d-10e3082142bb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mbOtfmo10ncSINxD",
+          "name": "tung tung"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract the invoice data from this text:\n\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an invoice data extraction agent.\nExtract: invoice_no, customer_name (the buyer), address, phone, email:empty or if have, place (city), order (products with quantity in one line), total_amount (Grand Total, number only), payment_method, payment_status.\npayment_status is \"Paid/unpaind or partially paid\" if paid partially then give me paid amount\nonly if nothing is due, otherwise \"Unpaid\".\nalso give me the invoice date:\nNever guess. If a value is missing, use an empty string."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -16,
+        -576
+      ],
+      "id": "840188a1-5802-4b84-991b-f71669806f4f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"invoice_no\": \"INV-2026-002\",\n  \"invoice_date\": \"31 December 2026\",\n  \"customer_name\": \"Nusrat Jahan\",\n  \"address\": \"45 KDA Avenue, Khulna\",\n  \"phone\": \"01700-000002\",\n  \"email\": \"nusrat.jahan@example.com\",\n  \"place\": \"Khulna\",\n  \"order\": \"Ladies Handbag x3, Card Holder x12\",\n  \"total_amount\": 8120,\n  \"paid_amount\": 0,\n  \"payment_method\": \"Cash on Delivery\",\n  \"payment_status\": \"Unpaid\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        -224
+      ],
+      "id": "be83e68d-d973-416e-a822-3fa2c29380d1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        -256
+      ],
+      "id": "9de1f594-8063-4c9b-963e-3eb991e9d0ec",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "LRsRE5NhaGdCegE4",
+          "name": "OpenAI account 756"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "attachment_0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        -704
+      ],
+      "id": "b54be065-9ba8-4869-9e82-54fc9761b1e2",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1DqMcxM3rPK-kU0HQt7nVKzRdd6eZxfLW2BCgSe3lbCU",
+          "mode": "list",
+          "cachedResultName": "n8n sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DqMcxM3rPK-kU0HQt7nVKzRdd6eZxfLW2BCgSe3lbCU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 253354379,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DqMcxM3rPK-kU0HQt7nVKzRdd6eZxfLW2BCgSe3lbCU/edit#gid=253354379"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice id": "={{ $json.output.invoice_no }}",
+            "client name": "={{ $json.output.customer_name }}",
+            "client email": "={{ $json.output.email }}",
+            "phone": "={{ $json.output.phone }}",
+            "address": "={{ $json.output.address }}",
+            "total amount": "={{ $json.output.total_amount }}",
+            "payment status": "={{ $json.output.payment_status }}",
+            "total paid": "={{ $json.output.paid_amount }}",
+            "invoice date": "={{ $json.output.invoice_date }}"
+          },
+          "matchingColumns": [
+            "invoice id"
+          ],
+          "schema": [
+            {
+              "id": "invoice id",
+              "displayName": "invoice id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice date",
+              "displayName": "invoice date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "client name",
+              "displayName": "client name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "client email",
+              "displayName": "client email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total amount",
+              "displayName": "total amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment status",
+              "displayName": "payment status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total paid",
+              "displayName": "total paid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        -480
+      ],
+      "id": "b7dea648-7d99-4e21-864e-504e51ac5a54",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QPhiKXSEKimzEJeX",
+          "name": "google sheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "5939777320",
+        "text": "=New invoice\nName: {{ $json['client name'] }}\nphone:{{ $json.phone }}\ntotal amount:{{ $json['total amount'] }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        -432
+      ],
+      "id": "18fe3a8a-76d6-4d81-a198-25343ad9bda2",
+      "name": "Send a text message",
+      "webhookId": "c39877aa-0d68-4747-8f23-24dae4a1de90",
+      "credentials": {
+        "telegramApi": {
+          "id": "d3U3YLRLIFJ92WLx",
+          "name": "Telegram account 509"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 22
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -960,
+        -64
+      ],
+      "id": "2fb2ced0-c421-4b45-a04d-7c88a339d467",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DqMcxM3rPK-kU0HQt7nVKzRdd6eZxfLW2BCgSe3lbCU",
+          "mode": "list",
+          "cachedResultName": "n8n sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DqMcxM3rPK-kU0HQt7nVKzRdd6eZxfLW2BCgSe3lbCU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 253354379,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DqMcxM3rPK-kU0HQt7nVKzRdd6eZxfLW2BCgSe3lbCU/edit#gid=253354379"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -688,
+        0
+      ],
+      "id": "185f9e4f-459e-4af4-973e-0b0393fec0cb",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QPhiKXSEKimzEJeX",
+          "name": "google sheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5b5aa533-cca0-4fe9-a0ee-5dbab9017961",
+              "leftValue": "={{ $json['invoice date'] }}",
+              "rightValue": "={{ $now.setZone('Asia/Dhaka').toFormat('d MMMM yyyy') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -432,
+        -32
+      ],
+      "id": "b6150efa-9fdc-48f0-b051-cb6ff87fcd45",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "invoice id"
+            },
+            {
+              "aggregation": "sum",
+              "field": "total amount"
+            },
+            {
+              "aggregation": "sum",
+              "field": "total paid"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        -16
+      ],
+      "id": "b650ae3d-b9ed-4342-88f4-8cd8ecba65bd",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "chatId": "5939777320",
+        "text": "=todays sammary\ntotal invoice:{{ $json.count_invoice_id }}\ntotal amount:{{ $json.sum_total_amount }}\npaid amount:{{ $json.sum_total_paid }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "b91fda6f-af7a-4196-9fa2-f07d543b53e8",
+      "name": "Send a text message1",
+      "webhookId": "99d25de8-567b-4504-bc13-29ba1156866f",
+      "credentials": {
+        "telegramApi": {
+          "id": "d3U3YLRLIFJ92WLx",
+          "name": "Telegram account 509"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8e2076f6-5f84-4f69-aaf9-d0e325e9d3a3",
+              "leftValue": "={{ $binary?.attachment_0?.mimeType }}",
+              "rightValue": "={{ 'application/pdf' }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -400,
+        -608
+      ],
+      "id": "5a5a0483-3bea-4e26-9062-2247539bacfb",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a8d045a7-e738-497f-ab62-fa0a7f3096fe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
+  },
+  "nodeGroups": [],
+  "id": "BPehIyRI3iDktxoi",
+  "tags": []
+}
